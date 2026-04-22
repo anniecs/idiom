@@ -3,75 +3,121 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>成語填空挑戰 - 指令魔術師</title>
+    <title>成語填空大挑戰 - 50題庫版</title>
     <style>
-        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #f0f8ff; display: flex; justify-content: center; padding: 20px; }
-        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 700px; width: 100%; }
-        h1 { text-align: center; color: #2c3e50; }
-        .quiz-item { margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px dashed #ccc; }
-        .sentence-row { display: flex; align-items: center; justify-content: space-between; font-size: 1.2rem; margin-bottom: 10px; }
-        .sentence { flex-grow: 1; line-height: 1.6; }
-        .blank { border-bottom: 2px solid #3498db; width: 100px; display: inline-block; text-align: center; color: #e74c3c; font-weight: bold; min-height: 1.2rem; }
-        .speaker-btn { cursor: pointer; font-size: 1.5rem; margin-left: 10px; transition: transform 0.2s; }
-        .speaker-btn:hover { transform: scale(1.2); }
-        .options-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-        .option { padding: 8px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; text-align: center; background: #fff; transition: 0.3s; }
-        .option:hover { background: #e1f5fe; border-color: #3498db; }
-        .correct { background: #d4edda !important; border-color: #28a745 !important; }
-        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; }
-        #result-btn { display: block; width: 100%; padding: 15px; background: #3498db; color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; margin-top: 20px; }
+        body { font-family: 'Microsoft JhengHei', sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); max-width: 800px; width: 100%; }
+        h1 { text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        .quiz-item { margin-bottom: 30px; padding: 15px; border-radius: 10px; background: #fafafa; border-left: 5px solid #3498db; }
+        .sentence-row { display: flex; align-items: flex-start; justify-content: space-between; font-size: 1.25rem; margin-bottom: 15px; }
+        .sentence { flex-grow: 1; line-height: 1.8; color: #34495e; }
+        .blank { border-bottom: 2px solid #3498db; min-width: 100px; display: inline-block; text-align: center; color: #e74c3c; font-weight: bold; margin: 0 5px; }
+        .speaker-btn { cursor: pointer; font-size: 1.6rem; margin-left: 15px; filter: grayscale(0.5); transition: 0.2s; }
+        .speaker-btn:hover { filter: grayscale(0); transform: scale(1.1); }
+        .options-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .option { padding: 12px; border: 2px solid #eee; border-radius: 8px; cursor: pointer; text-align: center; background: #fff; font-size: 1.1rem; display: flex; justify-content: center; align-items: center; }
+        .option:hover { border-color: #3498db; background: #ebf5fb; }
+        .opt-speaker { margin-left: 8px; font-size: 1rem; color: #95a5a6; }
+        .correct { background: #d4edda !important; border-color: #28a745 !important; color: #155724; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+        #control-panel { text-align: center; margin-top: 30px; }
+        #result-btn { padding: 15px 40px; background: #2ecc71; color: white; border: none; border-radius: 50px; font-size: 1.2rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3); }
+        #result-btn:hover { background: #27ae60; transform: translateY(-2px); }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>📝 成語填空大挑戰</h1>
-    <div id="quiz-container"></div>
-    <button id="result-btn" onclick="checkScore()">提交測驗</button>
+    <h1>📝 成語填空大挑戰 (10/50)</h1>
+    <div id="quiz-container">正在載入題目...</div>
+    <div id="control-panel">
+        <button id="result-btn" onclick="checkScore()">提交測驗</button>
+        <p style="margin-top:15px; color:#7f8c8d;">每次重新整理都會隨機挑選 10 題喔！</p>
+    </div>
 </div>
 
 <script>
     const idiomPool = ["滿面春風", "青山綠水", "改過自新", "得心應手", "美中不足", "面紅耳赤", "聚精會神", "日新月異", "東張西望", "才高八斗", "笑容可掬", "一毛不拔"];
     
-    const questionsData = [
-        { q: "哥哥今天考了滿分，一整天都（　），看起來非常開心。", a: "滿面春風" },
-        { q: "這片山區（　），景色十分迷人，是避暑的好去處。", a: "青山綠水" },
-        { q: "只要願意（　），社會大眾通常會給予犯錯的人機會。", a: "改過自新" },
-        { q: "他在這行做了三十年，處理這點小事自然是（　）。", a: "得心應手" },
-        { q: "這部電影劇情很棒，（　）的是結局稍微倉促了點。", a: "美中不足" },
-        { q: "他們兩人為了爭論誰對誰錯，吵得（　），互不相讓。", a: "面紅耳赤" },
-        { q: "教室裡安靜極了，同學們都在（　）地聽老師講課。", a: "聚精會神" },
-        { q: "現代科技（　），幾個月沒看新聞就會跟不上時代。", a: "日新月異" },
-        { q: "過馬路時要專心，不要（　），以免發生危險。", a: "東張西望" },
-        { q: "這位詩人（　），隨口就能吟誦出動人的詩句。", a: "才高八斗" }
+    const allQuestions = [
+        { q: "拿到第一名的獎狀後，他（　）地走下台。", a: "滿面春風" },
+        { q: "這座森林公園（　），吸引許多遊客前來朝聖。", a: "青山綠水" },
+        { q: "犯錯並不可怕，只要能（　），大家都會原諒你。", a: "改過自新" },
+        { q: "這份工作他已經做了很久，處理起來自然（　）。", a: "得心應手" },
+        { q: "這件衣服款式很漂亮，（　）的是顏色太暗了點。", a: "美中不足" },
+        { q: "他們兩個人爭論不休，吵到（　），誰也不讓誰。", a: "面紅耳赤" },
+        { q: "考試快到了，學生們都在圖書館（　）地溫習功課。", a: "聚精會神" },
+        { q: "科技發展（　），我們必須不斷學習才能跟上時代。", a: "日新月異" },
+        { q: "過馬路要注意安全，不要（　），分心看風景。", a: "東張西望" },
+        { q: "這位教授（　），學識非常淵博，深受學生敬佩。", a: "才高八斗" },
+        { q: "百貨公司的服務小姐總是（　），讓人感覺很親切。", a: "笑容可掬" },
+        { q: "他明明很有錢，卻連一塊錢也不捨得捐，真是（　）。", a: "一毛不拔" },
+        { q: "爸爸聽說我的好成績，（　）地稱讚我是好孩子。", a: "滿面春風" },
+        { q: "遠離城市的喧囂，這裡只有（　）與寧靜的空氣。", a: "青山綠水" },
+        { q: "受刑人如果能（　），社會應給予更多包容。", a: "改過自新" },
+        { q: "他苦練鋼琴多年，現在演奏高難度曲目也能（　）。", a: "得心應手" },
+        { q: "這次旅行非常完美，唯一的（　）是最後一天下雨了。", a: "美中不足" },
+        { q: "哥哥跟弟弟為了搶玩具，吵得（　）。", a: "面紅耳赤" },
+        { q: "台下的觀眾（　）地看著魔術師的精彩表演。", a: "聚精會神" },
+        { q: "隨著網路普及，資訊傳遞的速度可說是（　）。", a: "日新月異" },
+        { q: "在考場裡要專心作答，嚴禁（　）或交談。", a: "東張西望" },
+        { q: "這部作品展現了他（　）的才華，不愧是大師級人物。", a: "才高八斗" },
+        { q: "空姐（　）地迎接每一位登機的乘客。", a: "笑容可掬" },
+        { q: "雖然他身價上億，但對朋友卻是（　），非常吝嗇。", a: "一毛不拔" },
+        { q: "小明今天中了大獎，下課時（　）地分送糖果。", a: "滿面春風" },
+        { q: "我們應該共同保護家鄉的（　），別讓汙染破壞它。", a: "青山綠水" },
+        { q: "對於願意（　）的人，我們不應再歧視他們。", a: "改過自新" },
+        { q: "這道難題對他而言簡直是（　），一下就解開了。", a: "得心應手" },
+        { q: "這張照片拍得很專業，（　）的是路人甲入鏡了。", a: "美中不足" },
+        { q: "雙方在談判桌上為了利益分配吵到（　）。", a: "面紅耳赤" },
+        { q: "選手們在場上（　）地比賽，為了榮譽拼盡全力。", a: "聚精會神" },
+        { q: "在這（　）的時代，稍不留神就會與世界脫節。", a: "日新月異" },
+        { q: "他一進商場就（　），尋找自己心儀的商品。", a: "東張西望" },
+        { q: "他能出口成章、落筆成文，真可謂是（　）。", a: "才高八斗" },
+        { q: "爺爺奶奶看到孫子回來，總是（　）地忙著準備晚餐。", a: "笑容可掬" },
+        { q: "哪怕是為了公益，那個（　）的富翁也不肯出半毛錢。", a: "一毛不拔" },
+        { q: "贏得冠軍後，教練（　）地接受記者的採訪。", a: "滿面春風" },
+        { q: "窗外那片（　）的田野景象，洗滌了我的疲累。", a: "青山綠水" },
+        { q: "老師鼓勵學生要知錯能改，積極（　）。", a: "改過自新" },
+        { q: "有了萬全的準備，處理緊急狀況時就能（　）。", a: "得心應手" },
+        { q: "這場音樂會聽眾爆滿，（　）的是音響效果不佳。", a: "美中不足" },
+        { q: "即使是最好的朋友，有時也會為了理念不同而爭得（　）。", a: "面紅耳赤" },
+        { q: "小組討論時，每個人都（　）地發表意見。", a: "聚精會神" },
+        { q: "醫學進步（　），許多以往無法醫治的病現在都有救了。", a: "日新月異" },
+        { q: "他在大街上（　），好像在找人。", a: "東張西望" },
+        { q: "他在辯論大賽中（　），博學多聞令評審印象深刻。", a: "才高八斗" },
+        { q: "旅館櫃檯人員以（　）的態度解決了客人的問題。", a: "笑容可掬" },
+        { q: "若你總是對人（　），遇到困難時也很難有人幫你。", a: "一毛不拔" },
+        { q: "新郎官（　）地迎接每一位前來祝賀的親友。", a: "滿面春風" },
+        { q: "這首歌描繪了故鄉的（　），勾起無數人的思鄉情。", a: "青山綠水" }
     ];
 
     function speak(text, isSentence = false) {
+        window.speechSynthesis.cancel(); // 停止目前的聲音
         const synth = window.speechSynthesis;
-        let utterance;
         
         if (isSentence) {
-            // 處理句子：將括號替換為暫停
             const parts = text.split(/（　）/);
-            utterance = new SpeechSynthesisUtterance(parts[0]);
-            utterance.lang = 'zh-TW';
-            utterance.rate = 0.9;
+            const firstPart = new SpeechSynthesisUtterance(parts[0]);
+            firstPart.lang = 'zh-TW';
+            firstPart.rate = 0.85;
             
-            utterance.onend = () => {
+            firstPart.onend = () => {
                 setTimeout(() => {
                     if (parts[1]) {
                         const secondPart = new SpeechSynthesisUtterance(parts[1]);
                         secondPart.lang = 'zh-TW';
-                        secondPart.rate = 0.9;
+                        secondPart.rate = 0.85;
                         synth.speak(secondPart);
                     }
-                }, 800); // 停頓 0.8 秒
+                }, 800);
             };
+            synth.speak(firstPart);
         } else {
-            utterance = new SpeechSynthesisUtterance(text);
+            const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = 'zh-TW';
+            synth.speak(utterance);
         }
-        synth.speak(utterance);
     }
 
     function getRandomOptions(correctAnswer) {
@@ -85,9 +131,13 @@
         return options.sort(() => Math.random() - 0.5);
     }
 
+    // 從50題中隨機挑選10題
+    const selectedQuestions = allQuestions.sort(() => Math.random() - 0.5).slice(0, 10);
     const container = document.getElementById('quiz-container');
+    container.innerHTML = "";
+    let userAnswers = {};
 
-    questionsData.forEach((item, index) => {
+    selectedQuestions.forEach((item, index) => {
         const options = getRandomOptions(item.a);
         const quizItem = document.createElement('div');
         quizItem.className = 'quiz-item';
@@ -97,12 +147,13 @@
         quizItem.innerHTML = `
             <div class="sentence-row">
                 <div class="sentence">${index + 1}. ${sentenceHtml}</div>
-                <div class="speaker-btn" onclick="speak('${item.q}', true)">📢</div>
+                <div class="speaker-btn" title="朗讀題目" onclick="speak('${item.q}', true)">📢</div>
             </div>
             <div class="options-row">
                 ${options.map(opt => `
                     <div class="option" onclick="selectOption(${index}, '${opt}', '${item.a}', this)">
-                        ${opt} <span onclick="event.stopPropagation(); speak('${opt}')">🔊</span>
+                        ${opt} 
+                        <span class="opt-speaker" onclick="event.stopPropagation(); speak('${opt}')">🔊</span>
                     </div>
                 `).join('')}
             </div>
@@ -110,29 +161,30 @@
         container.appendChild(quizItem);
     });
 
-    let userScores = {};
-
     function selectOption(qIdx, selected, correct, element) {
         const parent = element.parentElement;
-        const options = parent.querySelectorAll('.option');
-        options.forEach(opt => opt.className = 'option'); // 重置
+        parent.querySelectorAll('.option').forEach(opt => opt.className = 'option');
 
         const blank = document.getElementById(`blank-${qIdx}`);
         blank.innerText = selected;
 
         if (selected === correct) {
             element.classList.add('correct');
-            userScores[qIdx] = true;
+            userAnswers[qIdx] = true;
         } else {
             element.classList.add('wrong');
-            userScores[qIdx] = false;
+            userAnswers[qIdx] = false;
         }
     }
 
     function checkScore() {
-        const total = questionsData.length;
-        const correctCount = Object.values(userScores).filter(v => v === true).length;
-        alert(`測驗結束！\n你答對了 ${correctCount} / ${total} 題。`);
+        const answeredCount = Object.keys(userAnswers).length;
+        if (answeredCount < 10) {
+            alert(`你還有 ${10 - answeredCount} 題沒寫完喔！`);
+            return;
+        }
+        const score = Object.values(userAnswers).filter(v => v === true).length;
+        alert(`完成測驗！你的得分是：${score * 10} 分 \n答對題數：${score} / 10`);
     }
 </script>
 
